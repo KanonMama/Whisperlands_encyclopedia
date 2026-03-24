@@ -1,0 +1,1810 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whisperlands — Codex of the Six Seals</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#06080c;
+      --bg2:#0d1218;
+      --panel:rgba(18,24,33,.84);
+      --panel-strong:rgba(14,20,29,.93);
+      --text:#eee7d9;
+      --muted:#b8b0a1;
+      --gold:#c8a66a;
+      --gold-soft:rgba(200,166,106,.18);
+      --cyan:#75b4c6;
+      --cyan-soft:rgba(117,180,198,.12);
+      --line:rgba(200,166,106,.24);
+      --line-soft:rgba(255,255,255,.07);
+      --shadow:0 18px 50px rgba(0,0,0,.48);
+      --glow:0 0 36px rgba(117,180,198,.12);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--text);
+      font-family:"Cormorant Garamond", Georgia, serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(117,180,198,.10), transparent 25%),
+        radial-gradient(circle at 85% 10%, rgba(200,166,106,.08), transparent 20%),
+        radial-gradient(circle at 50% 80%, rgba(120,40,40,.05), transparent 18%),
+        linear-gradient(180deg, #06070a 0%, #0a0d12 45%, #08090c 100%);
+      overflow-x:hidden;
+    }
+
+    .fog,
+    .fog2,
+    .particles{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .fog{
+      inset:-20%;
+      opacity:.16;
+      background:
+        radial-gradient(circle at 20% 35%, rgba(180,220,235,.12), transparent 18%),
+        radial-gradient(circle at 70% 30%, rgba(180,220,235,.10), transparent 20%),
+        radial-gradient(circle at 50% 70%, rgba(255,255,255,.08), transparent 22%);
+      filter:blur(48px);
+      animation:fogMove 24s ease-in-out infinite alternate;
+    }
+
+    .fog2{
+      inset:-25%;
+      opacity:.08;
+      background:
+        radial-gradient(circle at 30% 50%, rgba(117,180,198,.10), transparent 18%),
+        radial-gradient(circle at 80% 65%, rgba(255,255,255,.07), transparent 20%);
+      filter:blur(64px);
+      animation:fogMove2 38s ease-in-out infinite alternate;
+    }
+
+    @keyframes fogMove{
+      from{ transform:translate3d(-2%, 0, 0) scale(1); }
+      to{ transform:translate3d(2%, -1.5%, 0) scale(1.08); }
+    }
+    @keyframes fogMove2{
+      from{ transform:translate3d(2%, 1%, 0) scale(1.05); }
+      to{ transform:translate3d(-1.5%, -2%, 0) scale(1.12); }
+    }
+
+    .particles{
+      overflow:hidden;
+    }
+
+    .particle{
+      position:absolute;
+      width:3px;
+      height:3px;
+      border-radius:999px;
+      background:rgba(140,220,255,.55);
+      box-shadow:0 0 8px rgba(140,220,255,.45);
+      animation:floatUp linear infinite;
+      opacity:.45;
+    }
+
+    @keyframes floatUp{
+      from{ transform:translateY(100vh) scale(.6); opacity:0; }
+      10%{ opacity:.5; }
+      to{ transform:translateY(-10vh) scale(1.15); opacity:0; }
+    }
+
+    a{color:var(--gold); text-decoration:none}
+    img{display:block; width:100%; max-width:100%}
+
+    .wrap{
+      width:min(1320px, 92vw);
+      margin:0 auto;
+      position:relative;
+      z-index:1;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:100;
+      backdrop-filter:blur(14px);
+      background:rgba(6,8,12,.72);
+      border-bottom:1px solid var(--line);
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+
+    .nav{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      padding:14px 0;
+    }
+
+    .brand{
+      font-family:"Cinzel", serif;
+      letter-spacing:.16em;
+      font-size:13px;
+      color:var(--gold);
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+
+    .nav-right{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      flex-wrap:wrap;
+    }
+
+    .navlinks{
+      display:flex;
+      flex-wrap:wrap;
+      gap:18px;
+      font-size:15px;
+    }
+
+    .navlinks a{
+      color:#d7cfbe;
+      position:relative;
+    }
+    .navlinks a::after{
+      content:"";
+      position:absolute;
+      left:0; right:0; bottom:-5px;
+      height:1px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      transform:scaleX(0);
+      transition:.22s ease;
+    }
+    .navlinks a:hover::after{ transform:scaleX(1); }
+
+    .lang-switch{
+      display:flex;
+      gap:8px;
+      padding:4px;
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:999px;
+      box-shadow:var(--glow);
+    }
+
+    .lang-switch button{
+      border:none;
+      background:transparent;
+      color:var(--text);
+      font-family:"Cinzel", serif;
+      letter-spacing:.08em;
+      padding:8px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    .lang-switch button.active{
+      background:rgba(200,166,106,.18);
+      color:var(--gold);
+      box-shadow:inset 0 0 0 1px rgba(200,166,106,.18), 0 0 20px rgba(200,166,106,.08);
+    }
+
+    section{ padding:30px 0 16px; }
+
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:end;
+      gap:20px;
+      margin-bottom:18px;
+    }
+
+    .section-head h2{
+      font-family:"Cinzel", serif;
+      font-size:clamp(24px, 3vw, 36px);
+      letter-spacing:.04em;
+      margin:0 0 8px;
+      text-shadow:0 0 20px rgba(117,180,198,.08);
+    }
+
+    .section-head p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.7;
+      max-width:82ch;
+      font-size:19px;
+    }
+
+    .panel{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01)),
+        radial-gradient(circle at top left, rgba(117,180,198,.05), transparent 30%);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow), var(--glow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .panel::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), transparent 28%);
+      opacity:.45;
+    }
+
+    .panel::after{
+      content:"";
+      position:absolute;
+      left:12px; right:12px; top:0;
+      height:1px;
+      background:linear-gradient(90deg, transparent, rgba(200,166,106,.35), transparent);
+      opacity:.8;
+      pointer-events:none;
+    }
+
+    .eyebrow{
+      color:var(--gold);
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      font-size:12px;
+      margin-bottom:12px;
+      font-family:"Cinzel", serif;
+    }
+
+    .ornament{
+      width:120px;
+      height:1px;
+      margin:18px 0 0;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity:.8;
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:20px;
+    }
+
+    .hero-copy{
+      padding:34px;
+      min-height:300px;
+    }
+
+    h1{
+      margin:0 0 14px;
+      font-family:"Cinzel", serif;
+      font-size:clamp(42px, 6vw, 82px);
+      line-height:.95;
+      letter-spacing:.02em;
+      text-shadow:0 4px 24px rgba(0,0,0,.35), 0 0 20px rgba(117,180,198,.06);
+    }
+
+    .lead{
+      color:var(--muted);
+      line-height:1.8;
+      font-size:22px;
+      max-width:60ch;
+      margin:0;
+    }
+
+    .hero-meta{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:14px;
+      margin-top:24px;
+    }
+
+    .meta-card{
+      background:rgba(255,255,255,.025);
+      border:1px solid var(--line-soft);
+      border-radius:18px;
+      padding:14px 16px;
+      backdrop-filter:blur(6px);
+      box-shadow:0 0 30px rgba(117,180,198,.03);
+    }
+
+    .meta-card .label{
+      color:var(--gold);
+      font-size:11px;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      margin-bottom:6px;
+      font-family:"Cinzel", serif;
+    }
+
+    .meta-card .value{
+      font-size:17px;
+      line-height:1.5;
+      color:var(--text);
+    }
+
+    .map-panel{
+      padding:16px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,.01)),
+        radial-gradient(circle at center, rgba(200,166,106,.04), transparent 40%);
+    }
+
+    .map-frame{
+      position:relative;
+      height:min(62vh, 640px);
+      min-height:360px;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid var(--line-soft);
+      background:#050608;
+      cursor:grab;
+      box-shadow: inset 0 0 80px rgba(0,0,0,.35), 0 0 35px rgba(117,180,198,.06);
+    }
+    .map-frame:active{ cursor:grabbing; }
+
+    .map-image{
+      position:absolute;
+      top:0; left:0;
+      transform-origin:center center;
+      will-change:transform;
+      user-select:none;
+    }
+
+    .clickable-img{ cursor:pointer; }
+
+    .map-overlay{
+      position:absolute;
+      inset:auto 16px 16px 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      flex-wrap:wrap;
+      z-index:3;
+    }
+
+    .map-caption{
+      background:rgba(8,10,14,.72);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px 14px;
+      color:#ddd5c6;
+      font-size:15px;
+      line-height:1.5;
+      max-width:780px;
+      backdrop-filter:blur(10px);
+      box-shadow:0 0 24px rgba(117,180,198,.08);
+    }
+
+    .map-controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      background:rgba(8,10,14,.72);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:8px;
+      backdrop-filter:blur(10px);
+    }
+
+    .map-controls button{
+      border:none;
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      width:38px;
+      height:38px;
+      border-radius:12px;
+      font-size:20px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    .map-controls button:hover{
+      background:rgba(200,166,106,.16);
+      color:var(--gold);
+      box-shadow:0 0 20px rgba(200,166,106,.08);
+    }
+
+    .seals-panel{
+      display:grid;
+      grid-template-columns:.9fr 1.1fr;
+      gap:18px;
+      align-items:stretch;
+    }
+
+    .seals-image{
+      min-height:420px;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow), var(--glow);
+      background:#0b0e12;
+    }
+
+    .seals-image img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter:brightness(.95) saturate(.95);
+    }
+
+    .seals-text{
+      padding:24px;
+    }
+
+    .seals-text p{
+      margin:0 0 14px;
+      color:var(--muted);
+      line-height:1.8;
+      font-size:19px;
+    }
+
+    .card-grid{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:18px;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      transition:.24s ease;
+      position:relative;
+    }
+
+    .card.active{
+      border-color:rgba(117,180,198,.55);
+      box-shadow:
+        0 20px 55px rgba(0,0,0,.52),
+        0 0 0 1px rgba(117,180,198,.20),
+        0 0 45px rgba(117,180,198,.12);
+      transform:translateY(-4px);
+    }
+
+    .card::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:linear-gradient(180deg, transparent 50%, rgba(0,0,0,.08) 100%);
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+      border-color:rgba(200,166,106,.46);
+      box-shadow:0 20px 55px rgba(0,0,0,.52), 0 0 30px rgba(117,180,198,.06);
+    }
+
+    .btn-reset{
+      all:unset;
+      display:block;
+      width:100%;
+      cursor:pointer;
+    }
+
+    .card-media{
+      height:250px;
+      overflow:hidden;
+      border-bottom:1px solid var(--line-soft);
+    }
+
+    .card-media img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transition:transform .45s ease;
+      filter:brightness(.86) saturate(.95);
+    }
+
+    .card:hover .card-media img{ transform:scale(1.04); }
+
+    .card-body{
+      padding:18px;
+      position:relative;
+      z-index:1;
+    }
+
+    .card-body h3{
+      margin:0 0 10px;
+      font-size:28px;
+      font-family:"Cinzel", serif;
+    }
+
+    .card-body p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.65;
+      font-size:18px;
+    }
+
+    .tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:14px;
+    }
+
+    .tag{
+      font-size:12px;
+      color:var(--gold);
+      border:1px solid var(--line);
+      background:rgba(200,166,106,.08);
+      border-radius:999px;
+      padding:7px 10px;
+      font-family:"Cinzel", serif;
+      letter-spacing:.06em;
+    }
+
+    .focus-shell{
+      display:grid;
+      gap:18px;
+    }
+
+    .focus-top{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:18px;
+    }
+
+    .focus-lore{
+      padding:26px;
+    }
+
+    .focus-lore h3,
+    .focus-entity h3,
+    .codex-panel h3{
+      font-family:"Cinzel", serif;
+      font-size:26px;
+      margin:0 0 12px;
+    }
+
+    .focus-lore p{
+      margin:0 0 12px;
+      color:var(--muted);
+      line-height:1.8;
+      font-size:19px;
+    }
+
+    .seal-badge{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-top:16px;
+      padding:14px;
+      border:1px solid var(--line-soft);
+      background:rgba(255,255,255,.025);
+      border-radius:16px;
+      box-shadow:0 0 25px rgba(117,180,198,.04);
+    }
+
+    .seal-badge img{
+      width:82px;
+      height:82px;
+      object-fit:cover;
+      border-radius:14px;
+      border:1px solid var(--line);
+      flex:0 0 auto;
+    }
+
+    .seal-badge .t1{
+      color:var(--gold);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      font-family:"Cinzel", serif;
+      margin-bottom:6px;
+    }
+
+    .seal-badge .t2{
+      font-size:20px;
+      line-height:1.45;
+    }
+
+    .focus-entity{
+      padding:16px;
+    }
+
+    .entity-stack{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+
+    .entity-card{
+      background:rgba(255,255,255,.025);
+      border:1px solid var(--line-soft);
+      border-radius:18px;
+      overflow:hidden;
+      position:relative;
+      box-shadow:0 0 30px rgba(117,180,198,.04);
+    }
+
+    .entity-card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 22%);
+    }
+
+    .entity-img{
+      height:390px;
+      overflow:hidden;
+      background:#0a0d12;
+    }
+
+    .entity-img img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      object-position:center top;
+      transition:transform .35s ease;
+    }
+
+    .entity-card:hover .entity-img img{ transform:scale(1.03); }
+
+    .entity-content{
+      padding:16px;
+    }
+
+    .entity-label{
+      color:var(--gold);
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      font-family:"Cinzel", serif;
+      margin-bottom:6px;
+    }
+
+    .entity-content h4{
+      margin:0 0 10px;
+      font-family:"Cinzel", serif;
+      font-size:22px;
+      line-height:1.25;
+    }
+
+    .entity-content p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.7;
+      font-size:17px;
+    }
+
+    .codex-panel{
+      padding:20px;
+    }
+
+    .codex-grid{
+      display:grid;
+      grid-template-columns:.75fr 1.25fr;
+      gap:18px;
+      align-items:stretch;
+    }
+
+    .codex-cover{
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid var(--line-soft);
+      background:#0a0d11;
+      min-height:440px;
+      box-shadow: inset 0 0 60px rgba(0,0,0,.25), 0 0 30px rgba(117,180,198,.04);
+    }
+
+    .codex-cover img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter:brightness(.94);
+    }
+
+    .codex-text{
+      background:rgba(255,255,255,.02);
+      border:1px solid var(--line-soft);
+      border-radius:18px;
+      padding:20px;
+      white-space:pre-line;
+      color:var(--muted);
+      line-height:1.85;
+      font-size:20px;
+      box-shadow:0 0 30px rgba(117,180,198,.03);
+    }
+
+    .places-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0,1fr));
+      gap:16px;
+    }
+
+    .place{
+      background:var(--panel-strong);
+      border:1px solid var(--line);
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      transition:.22s ease;
+    }
+
+    .place:hover{ transform:translateY(-4px); }
+
+    .place .media{
+      height:190px;
+      overflow:hidden;
+      border-bottom:1px solid var(--line-soft);
+    }
+
+    .place .media img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter:brightness(.86);
+      transition:transform .4s ease;
+    }
+
+    .place:hover .media img{ transform:scale(1.04); }
+
+    .place .body{ padding:14px; }
+
+    .place .body h3{
+      margin:0 0 8px;
+      font-family:"Cinzel", serif;
+      font-size:21px;
+    }
+
+    .place .body p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:17px;
+    }
+
+    .laws-grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:18px;
+    }
+
+    .law{
+      background:var(--panel-strong);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .law::before{
+      content:"";
+      position:absolute;
+      top:0; left:0; right:0;
+      height:1px;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity:.7;
+    }
+
+    .law h3{
+      color:var(--gold);
+      font-family:"Cinzel", serif;
+      font-size:18px;
+      margin:0 0 10px;
+    }
+
+    .law p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.75;
+      font-size:18px;
+    }
+
+    footer{
+      margin-top:28px;
+      padding:24px 0 42px;
+      border-top:1px solid var(--line);
+      color:#a9a194;
+      font-size:15px;
+    }
+
+    .footer-box{
+      display:flex;
+      justify-content:space-between;
+      gap:18px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+    }
+
+    .footer-box .credit{
+      max-width:780px;
+      line-height:1.7;
+    }
+
+    .footer-box .credit strong{
+      color:var(--gold);
+      font-family:"Cinzel", serif;
+      font-weight:700;
+    }
+
+    .footer-box .small{ opacity:.8; }
+
+    .lightbox{
+      position:fixed;
+      inset:0;
+      background:rgba(4,6,10,.88);
+      backdrop-filter:blur(12px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:999;
+      padding:30px;
+    }
+
+    .lightbox.open{ display:flex; }
+
+    .lightbox-inner{
+      max-width:min(92vw, 1400px);
+      max-height:90vh;
+      position:relative;
+    }
+
+    .lightbox img{
+      max-width:100%;
+      max-height:90vh;
+      width:auto;
+      height:auto;
+      border-radius:18px;
+      border:1px solid var(--line);
+      box-shadow:0 20px 70px rgba(0,0,0,.6), 0 0 35px rgba(117,180,198,.10);
+    }
+
+    .lightbox-close{
+      position:absolute;
+      top:-14px;
+      right:-14px;
+      width:42px;
+      height:42px;
+      border:none;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+      font-size:24px;
+      cursor:pointer;
+    }
+
+    @media (max-width:1150px){
+      .seals-panel,
+      .focus-top,
+      .codex-grid{
+        grid-template-columns:1fr;
+      }
+      .card-grid{ grid-template-columns:1fr 1fr; }
+      .places-grid{ grid-template-columns:1fr 1fr; }
+      .entity-stack{ grid-template-columns:1fr; }
+    }
+
+    @media (max-width:780px){
+      .nav{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+
+      .hero-meta,
+      .card-grid,
+      .places-grid,
+      .laws-grid{
+        grid-template-columns:1fr;
+      }
+
+      .map-frame{ height:380px; }
+      .hero-copy{ padding:24px; }
+      .lead{ font-size:20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fog"></div>
+  <div class="fog2"></div>
+  <div class="particles" id="particles"></div>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand">Whisperlands · Codex of the Six Seals</div>
+
+      <div class="nav-right">
+        <nav class="navlinks">
+          <a href="#world" data-i18n="nav_world">Мир</a>
+          <a href="#seals" data-i18n="nav_seals">Печати</a>
+          <a href="#regions" data-i18n="nav_regions">Регионы</a>
+          <a href="#focus" data-i18n="nav_focus">Открытая запись</a>
+          <a href="#places" data-i18n="nav_places">Места</a>
+          <a href="#laws" data-i18n="nav_laws">Законы</a>
+        </nav>
+
+        <div class="lang-switch">
+          <button id="langRu" class="active">RU</button>
+          <button id="langEn">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="world">
+      <div class="hero-grid">
+        <div class="panel hero-copy">
+          <div class="eyebrow">Terrae Susurrorum</div>
+          <h1 data-i18n="world_title">Whisperlands</h1>
+          <p class="lead" data-i18n="world_desc">
+            Старый тёмно‑фэнтезийный материк вокруг Mare Susurrorum, Моря Шёпотов. Здесь нет современных государств: мир удерживают Шесть Печатей — культовые силы, владеющие архивами, дорогами, колодцами, судами, рынками, ритуалами, спасением и страхом.
+          </p>
+
+          <div class="ornament"></div>
+
+          <div class="hero-meta">
+            <div class="meta-card">
+              <div class="label" data-i18n="meta_location">Локация</div>
+              <div class="value" data-i18n="world_meta_loc">Whisperlands</div>
+            </div>
+            <div class="meta-card">
+              <div class="label" data-i18n="meta_type">Тип</div>
+              <div class="value" data-i18n="world_meta_type">Материк под Шестью Печатями</div>
+            </div>
+            <div class="meta-card">
+              <div class="label" data-i18n="meta_power">Власть</div>
+              <div class="value" data-i18n="world_meta_power">Шесть культовых институций</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel map-panel">
+          <div class="map-frame" id="mapFrame">
+            <img
+              id="mapImage"
+              class="map-image clickable-img"
+              src="https://i.postimg.cc/rpQGQWCC/Create-an-old-fantasy-atlas-world-map-on-aged-parc-2026-02-11-10-22-09.png"
+              alt="Whisperlands Map"
+              draggable="false"
+            >
+            <div class="map-overlay">
+              <div class="map-caption" data-i18n="map_caption">
+                Карта материка Whisperlands. Можно тянуть мышкой и приближать кнопками.
+              </div>
+              <div class="map-controls">
+                <button type="button" id="zoomOut">−</button>
+                <button type="button" id="zoomReset">•</button>
+                <button type="button" id="zoomIn">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="seals">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="seals_title">Шесть Печатей</h2>
+          <p data-i18n="seals_sub">
+            Печать — это не просто символ. Это активное право присвоения: ею отмечают людей, договоры, проходы, дома, суда, города и память о них.
+          </p>
+        </div>
+      </div>
+
+      <div class="seals-panel">
+        <div class="seals-image">
+          <img class="clickable-img" src="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png" alt="The Six Seals">
+        </div>
+        <div class="seals-text panel">
+          <p data-i18n="seals_p1"><strong>Структура влияния:</strong> Бог → Дисциплы → Культисты → Запечатанные поселения → Незапечатанные карманы.</p>
+          <p data-i18n="seals_p2"><strong>Узлы власти:</strong> архивы, мосты, порты, колодцы, караванные пути, рынки, суды, маяки.</p>
+          <p data-i18n="seals_p3"><strong>Закон в Whisperlands</strong> — не универсальная справедливость, а признание под конкретной Печатью.</p>
+          <p data-i18n="seals_p4"><strong>Жить под Печатью</strong> не значит быть культистом. Большинство жителей — обычные люди, платящие за выживание послушанием.</p>
+          <p data-i18n="seals_p5"><strong>Шесть Печатей:</strong> Raven, Elephant, Scorpion, Serpent, Angler, Hyena. Каждая держит часть мира и пытается расширить её не только силой, но и логистикой, ритуалом, долгом и страхом.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="regions">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="regions_title">Регионы Печатей</h2>
+          <p data-i18n="regions_sub">Нажми на карточку региона, чтобы открыть связанную запись ниже.</p>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <!-- Raven -->
+        <article class="card">
+          <button class="btn-reset regionBtn"
+            data-key="raven"
+            data-title-ru="Tractus Corvi"
+            data-title-en="Tractus Corvi"
+            data-desc-ru="Трактус Корви — базальтовые плато, архивные крепости и трибунальные башни. Здесь документ тяжелее меча, а записанная истина ценится выше живой памяти."
+            data-desc-en="Tractus Corvi is a land of basalt plateaus, tribunal keeps, and archive fortresses. Here a document weighs more than a sword, and recorded truth outranks living memory."
+            data-seal-ru="Sigillum Corvi · Печать Ворона"
+            data-seal-en="Sigillum Corvi · Raven Seal"
+            data-sealimg="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png"
+            data-god="Corvus Iudex / Vesper"
+            data-godimg="https://i.postimg.cc/1t3BQM5j/0-3.png"
+            data-goddesc-ru="Corvus Iudex хочет сделать мир читаемым: имена занесены, споры разрешены, всё оформлено как законная запись."
+            data-goddesc-en="Corvus Iudex wants the world legible: names entered, disputes resolved, everything fixed as lawful record."
+            data-npc="Cassian Nox"
+            data-npcimg="https://i.postimg.cc/G24MDqwp/kakakulaa-chthonic-male-humanoid-raven-god-dangerously-attrac-8fe001ff-34e7-4534-aae1-3ed61340909a-0.png"
+            data-npcdesc-ru="Слепой носитель приговора, живой архив, ученик Ворона. Читает ложь, долг и запись как узоры на самой реальности."
+            data-npcdesc-en="A blind bearer of verdicts and living archive, disciple of the Raven. He reads lies, debts, and records as patterns in reality itself."
+            data-codexname="Codex Iudicii"
+            data-codeximg="https://i.postimg.cc/fknYJvDw/Design-an-ancient-fantasy-law-codex-cover-kept-by-2026-02-10-16-38-14.png"
+            data-codextext-ru="Темы кодекса:
+— запечатанное свидетельство;
+— имя и личность как архивная собственность;
+— приговор как закреплённая реальность;
+— истина требует оплаты.
+
+Равенское право утверждает: то, что не записано, не защищено. То, что не скреплено Печатью, может быть оспорено, отнято или стёрто."
+            data-codextext-en="Codex themes:
+— sealed testimony;
+— name and identity as archived property;
+— verdict as fixed reality;
+— truth requires payment.
+
+Raven law teaches that what is not recorded is not protected. What is not sealed may be disputed, taken, or erased."
+            data-carddesc-ru="Архивы, трибуналы, печати, ключи и жизнь, превращённая в документ."
+            data-carddesc-en="Archives, tribunals, seals, keys, and life turned into document."
+            data-image="https://i.postimg.cc/yYcbnQJ5/kakakulaa-basalt-plateau-with-a-fortress-library-tribunal-tal-04b45d01-a687-4bf5-a3ea-704591bffea5-2.png">
+            <div class="card-media"><img src="https://i.postimg.cc/yYcbnQJ5/kakakulaa-basalt-plateau-with-a-fortress-library-tribunal-tal-04b45d01-a687-4bf5-a3ea-704591bffea5-2.png" alt=""></div>
+            <div class="card-body">
+              <h3>Tractus Corvi</h3>
+              <p class="card-desc">Архивы, трибуналы, печати, ключи и жизнь, превращённая в документ.</p>
+              <div class="tags"><span class="tag">Raven</span><span class="tag">Law</span><span class="tag">Archives</span></div>
+            </div>
+          </button>
+        </article>
+
+        <!-- Elephant -->
+        <article class="card">
+          <button class="btn-reset regionBtn"
+            data-key="elephant"
+            data-title-ru="Marchia Elephanti"
+            data-title-en="Marchia Elephanti"
+            data-desc-ru="Маркия Элефанти — каменные дороги, горные мосты и гарнизоны. Здесь безопасность реальна, но каждая защищённая миля требует клятвы."
+            data-desc-en="Marchia Elephanti is a realm of stone roads, mountain bridges, and garrisons. Safety here is real, but every protected mile demands an oath."
+            data-seal-ru="Sigillum Elephanti · Печать Слона"
+            data-seal-en="Sigillum Elephanti · Elephant Seal"
+            data-sealimg="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png"
+            data-god="Elephas Fidelis / Maurus"
+            data-godimg="https://i.postimg.cc/ryjTgkFB/kakakulaa-full-body-shot-of-a-chthonic-elephant-touched-male-8daff386-4b46-49ab-b0e6-c5d83105e3c8-0.png"
+            data-goddesc-ru="Elephas Fidelis хочет стабильности: дорог, мостов, тел, привычек и клятв, на которых можно строить вечный порядок."
+            data-goddesc-en="Elephas Fidelis wants stability: roads, bridges, bodies, habits, and oaths firm enough to build eternity upon."
+            data-npc="Taren Voth"
+            data-npcimg="https://i.postimg.cc/Nf6dRKVz/kakakulaa-chthonic-eldritch-male-humanoid-monster-handsome-fa-56f504f9-8d7a-4f2f-9eb0-b35a099cdc5d-2.png"
+            data-npcdesc-ru="Клятвенный судья и дорожный страж. Верный, сильный, защитный — и всё же ещё не полностью окаменевший внутри."
+            data-npcdesc-en="An oath-judge and road-warden. Loyal, strong, protective — and not yet completely turned to stone within."
+            data-codexname="Codex Iuramenti"
+            data-codeximg="https://i.postimg.cc/grF3nKmk/Design-an-ancient-fantasy-law-codex-cover-kept-by-2026-02-10-16-39-15.png"
+            data-codextext-ru="Темы кодекса:
+— клятва под камнем;
+— цепь как знак службы;
+— пошлина как обязанность;
+— предательство карается утратой имени.
+
+Элефантово право делает порядок материальным: дорога, мост и гарнизон требуют от каждого плату телом, службой или верностью."
+            data-codextext-en="Codex themes:
+— oath beneath stone;
+— chain as mark of service;
+— toll as duty;
+— betrayal punished by loss of name.
+
+Elephant law makes order material: road, bridge, and garrison demand payment in body, service, or loyalty."
+            data-carddesc-ru="Дороги, камень, гарнизоны и дисциплина, несущаяся через горы."
+            data-carddesc-en="Roads, stone, garrisons, and discipline carried through mountains."
+            data-image="https://i.postimg.cc/VLnV4GS2/kakakulaa-ancient-megalith-road-through-mountains-colossal-tu-51c757eb-e3b3-4af0-ab58-0849d187fab8-0.png">
+            <div class="card-media"><img src="https://i.postimg.cc/VLnV4GS2/kakakulaa-ancient-megalith-road-through-mountains-colossal-tu-51c757eb-e3b3-4af0-ab58-0849d187fab8-0.png" alt=""></div>
+            <div class="card-body">
+              <h3>Marchia Elephanti</h3>
+              <p class="card-desc">Дороги, камень, гарнизоны и дисциплина, несущаяся через горы.</p>
+              <div class="tags"><span class="tag">Elephant</span><span class="tag">Oaths</span><span class="tag">Bridges</span></div>
+            </div>
+          </button>
+        </article>
+
+        <!-- Scorpion -->
+        <article class="card">
+          <button class="btn-reset regionBtn"
+            data-key="scorpion"
+            data-title-ru="Vasta Scorpii"
+            data-title-en="Vasta Scorpii"
+            data-desc-ru="Васта Скорпии — соляные равнины, колодцы и караванные узлы. Здесь страх, яд и антидот образуют собственную юриспруденцию."
+            data-desc-en="Vasta Scorpii is a land of salt flats, wells, and caravan chokepoints. Here fear, venom, and antidote form a jurisprudence of their own."
+            data-seal-ru="Sigillum Scorpii · Печать Скорпиона"
+            data-seal-en="Sigillum Scorpii · Scorpion Seal"
+            data-sealimg="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png"
+            data-god="Scorpius Aculeus / Nail"
+            data-godimg="https://i.postimg.cc/Qtdm3SdX/make-his-face-look-like-a-scorpion-like-2026-02-10-12-44-44.png"
+            data-goddesc-ru="Scorpius Aculeus хочет рычагов, которые не отпускают: долга, страха, боли, антидота и последствий."
+            data-goddesc-en="Scorpius Aculeus desires leverage that does not let go: debt, fear, pain, antidote, and consequence."
+            data-npc="Raziel Cruor"
+            data-npcimg="https://i.postimg.cc/7Y3KS5cN/kakakulaa-chthonic-male-humanoid-scorpion-entity-dangerously-7b37bc8a-ffee-4925-86f5-257bb655fbd1-2.png"
+            data-npcdesc-ru="Убийца и ученик Скорпиона. Его религия — точность: один удар, одна жертва, одна окончательная формулировка."
+            data-npcdesc-en="An assassin and disciple of the Scorpion. His religion is precision: one strike, one victim, one final formulation."
+            data-codexname="Codex Veneni"
+            data-codeximg="https://i.postimg.cc/YjKQhxM2/Design-an-ancient-fantasy-law-codex-cover-kept-by-2026-02-10-16-46-29.png"
+            data-codextext-ru="Темы кодекса:
+— игольчатые контракты;
+— долг распространяется как яд;
+— антидот есть привилегия;
+— право жала.
+
+Скорпионье право не всегда убивает быстро. Часто выгоднее оставить человека жить достаточно долго, чтобы он продолжал платить."
+            data-codextext-en="Codex themes:
+— needle contracts;
+— debt spreads like venom;
+— antidote is privilege;
+— the right of the sting.
+
+Scorpion law does not always kill quickly. Often it is more profitable to leave a person alive long enough to keep paying."
+            data-carddesc-ru="Соль, колодцы, караваны и власть, распределённая через жало."
+            data-carddesc-en="Salt, wells, caravans, and power distributed through the sting."
+            data-image="https://i.postimg.cc/RZmbY7fb/kakakulaa-salt-flats-and-desert-caravan-crossroads-circular-t-a53cde6c-c9f2-44e3-9359-4e58d6da7431-3.png">
+            <div class="card-media"><img src="https://i.postimg.cc/RZmbY7fb/kakakulaa-salt-flats-and-desert-caravan-crossroads-circular-t-a53cde6c-c9f2-44e3-9359-4e58d6da7431-3.png" alt=""></div>
+            <div class="card-body">
+              <h3>Vasta Scorpii</h3>
+              <p class="card-desc">Соль, колодцы, караваны и власть, распределённая через жало.</p>
+              <div class="tags"><span class="tag">Scorpion</span><span class="tag">Venom</span><span class="tag">Debt</span></div>
+            </div>
+          </button>
+        </article>
+
+        <!-- Serpent -->
+        <article class="card">
+          <button class="btn-reset regionBtn"
+            data-key="serpent"
+            data-title-ru="Gyrus Serpentis"
+            data-title-en="Gyrus Serpentis"
+            data-desc-ru="Гирус Серпентис — террасы, зеркальные святилища, сады и дымчатые залы, где подчинение приходит в форме желания."
+            data-desc-en="Gyrus Serpentis is a realm of terraces, mirror shrines, gardens, and smoky halls where submission arrives in the form of desire."
+            data-seal-ru="Sigillum Serpentis · Печать Змея"
+            data-seal-en="Sigillum Serpentis · Serpent Seal"
+            data-sealimg="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png"
+            data-god="Serpens Fascinator / Sibil"
+            data-godimg="https://i.postimg.cc/pTLCHkLv/kakakulaa-dynamic-full-body-shot-chthonic-serpent-male-humano-9b91a58b-0d94-4547-88ba-f1f4ce9581cc-2.png"
+            data-goddesc-ru="Serpens Fascinator хочет добровольного подчинения — такого, которое выглядит как выбор и само себя охраняет."
+            data-goddesc-en="Serpens Fascinator wants willing submission — the kind that looks like choice and polices itself."
+            data-npc="Malachai Sith"
+            data-npcimg="https://i.postimg.cc/CLTvZGvH/0-3.png"
+            data-npcdesc-ru="Исповедник, шепчущий торговец тайнами и ученик Змея. Тёплый на поверхности, вязкий и ядовитый в глубине."
+            data-npcdesc-en="A confessor, whispering broker of secrets, and disciple of the Serpent. Warm on the surface, viscous and venomous beneath."
+            data-codexname="Codex Fascinationis"
+            data-codeximg="https://i.postimg.cc/Dmk18cnz/Design-an-ancient-fantasy-law-codex-cover-kept-by-2026-02-10-16-47-35.png"
+            data-codextext-ru="Темы кодекса:
+— согласие в дыму;
+— зеркала как свидетели;
+— желание как доказательство;
+— освобождение требует замещающей клятвы, долга или имени.
+
+Змеиное право не ломает человека там, где можно добиться того же лаской, стыдом, близостью и переписанной памятью."
+            data-codextext-en="Codex themes:
+— consent in smoke;
+— mirrors as witnesses;
+— desire as evidence;
+— release requires a replacement oath, debt, or name.
+
+Serpent law does not break a person where the same result can be achieved by intimacy, shame, softness, and rewritten memory."
+            data-carddesc-ru="Зеркала, террасы, дым и добровольное пленение."
+            data-carddesc-en="Mirrors, terraces, smoke, and willing captivity."
+            data-image="https://i.postimg.cc/vT7dGWdn/kakakulaa-terraced-garden-shrine-in-a-canyon-black-mirrors-in-a7c2e3be-fa52-4a8e-8670-e85c82aa6790-3.png">
+            <div class="card-media"><img src="https://i.postimg.cc/vT7dGWdn/kakakulaa-terraced-garden-shrine-in-a-canyon-black-mirrors-in-a7c2e3be-fa52-4a8e-8670-e85c82aa6790-3.png" alt=""></div>
+            <div class="card-body">
+              <h3>Gyrus Serpentis</h3>
+              <p class="card-desc">Зеркала, террасы, дым и добровольное пленение.</p>
+              <div class="tags"><span class="tag">Serpent</span><span class="tag">Memory</span><span class="tag">Desire</span></div>
+            </div>
+          </button>
+        </article>
+
+        <!-- Angler -->
+        <article class="card">
+          <button class="btn-reset regionBtn"
+            data-key="angler"
+            data-title-ru="Litus Lophii / Phari Escae"
+            data-title-en="Litus Lophii / Phari Escae"
+            data-desc-ru="Литус Лофии и Фари Эскае — туманный берег, маяки‑приманки и монополия на безопасный проход. Здесь свет спасает, но никогда не забывает."
+            data-desc-en="Litus Lophii and Phari Escae form a fog-shrouded coast of lure-lighthouses and monopolized safe passage. Here light rescues, but never forgets."
+            data-seal-ru="Sigillum Lophii · Печать Удильщика"
+            data-seal-en="Sigillum Lophii · Angler Seal"
+            data-sealimg="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png"
+            data-god="Lophius Pharos / Lumen"
+            data-godimg="https://i.postimg.cc/j53XdNDb/Dobav'-emu-na-lob-nebol'soj-usik-s-fonarikom-kak-2026-02-11-09-17-22.png"
+            data-goddesc-ru="Lophius Pharos хочет владеть каждым проходом, каждым спасением и каждым долгом, записанным в пути."
+            data-goddesc-en="Lophius Pharos seeks ownership over every crossing, every rescue, and every debt written into passage."
+            data-npc="Edrin Pallis"
+            data-npcimg="https://i.postimg.cc/d3RKJ8Kk/kakakulaa-male-dangerously-attractive-calm-predatory-express-af720151-8dda-46e0-a580-4ec6ccc900e5-0.png"
+            data-npcdesc-ru="Лоцман, хранитель огня и ученик Удильщика. Его верность настоящая, а любопытство — опаснее приливов."
+            data-npcdesc-en="A pilot, lantern-keeper, and disciple of the Angler. His loyalty is real; his curiosity may be more dangerous than tides."
+            data-codexname="Codex Pharorum"
+            data-codeximg="https://i.postimg.cc/G9wvHjds/Design-an-ancient-fantasy-nautical-law-codex-cover-2026-02-10-16-52-22.png"
+            data-codextext-ru="Темы кодекса:
+— свет есть закон;
+— лоцманы священны;
+— ложные огни караются;
+— спасённое принадлежит Печати;
+— потерявшийся может быть проведён один раз без вопросов.
+
+Право Удильщика утверждает: безопасность принадлежит тому, кто владеет маршрутом."
+            data-codextext-en="Codex themes:
+— light is law;
+— pilots are sacred;
+— false lights are punished;
+— the salvaged belongs to the Seal;
+— the lost may be guided once without question.
+
+Angler law teaches that safety belongs to whoever owns the route."
+            data-carddesc-ru="Туман, маяки, лоцманы и спасение, у которого есть бухгалтерия."
+            data-carddesc-en="Fog, lighthouses, pilots, and rescue with bookkeeping."
+            data-image="https://i.postimg.cc/T3xHsVmN/kakakulaa-night-coastline-called-the-Black-Shore-a-line-of-bi-39d7f6f0-a78d-46fe-bfa1-d6bfd7b439e7-2.png">
+            <div class="card-media"><img src="https://i.postimg.cc/T3xHsVmN/kakakulaa-night-coastline-called-the-Black-Shore-a-line-of-bi-39d7f6f0-a78d-46fe-bfa1-d6bfd7b439e7-2.png" alt=""></div>
+            <div class="card-body">
+              <h3>Litus Lophii</h3>
+              <p class="card-desc">Туман, маяки, лоцманы и спасение, у которого есть бухгалтерия.</p>
+              <div class="tags"><span class="tag">Angler</span><span class="tag">Lighthouses</span><span class="tag">Sea</span></div>
+            </div>
+          </button>
+        </article>
+
+        <!-- Hyena -->
+        <article class="card">
+          <button class="btn-reset regionBtn"
+            data-key="hyena"
+            data-title-ru="Risus Hyaenae"
+            data-title-en="Risus Hyaenae"
+            data-desc-ru="Ризус Хиэнае — плохие земли, оссуарии, движущиеся рынки и право стаи. Здесь всё может стать товаром, если его можно унести."
+            data-desc-en="Risus Hyaenae is a land of badlands, ossuaries, moving markets, and pack-law. Here anything can become merchandise if it can be carried."
+            data-seal-ru="Sigillum Hyaenae · Печать Гиены"
+            data-seal-en="Sigillum Hyaenae · Hyena Seal"
+            data-sealimg="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png"
+            data-god="Hyaena Risoria / Rictus"
+            data-godimg="https://i.postimg.cc/JtVGP5PH/343443.png"
+            data-goddesc-ru="Hyaena Risoria не строит мир. Он ждёт, пока мир треснет, и приходит за обломками с ценником."
+            data-goddesc-en="Hyaena Risoria does not build the world. He waits for it to crack, then arrives with a price-tag for the wreckage."
+            data-npc="Gharet Maw"
+            data-npcimg="https://i.postimg.cc/hvxpyvGF/kakakulaa-chthonic-male-humanoid-hyena-god-dangerously-attrac-9e04d3e9-92e3-4732-bbe6-3a8c06abf165-2.png"
+            data-npcdesc-ru="Арбитр костяных пиршеств и правая рука стаи. Весёлый, громкий, жадный — и именно поэтому особенно опасный."
+            data-npcdesc-en="An arbiter of bone-feasts and right hand of the pack. Loud, cheerful, greedy — and therefore especially dangerous."
+            data-codexname="Codex Spoliorum"
+            data-codeximg="https://i.postimg.cc/23RnVxry/Design-an-ancient-fantasy-law-codex-cover-kept-by-2026-02-10-16-53-36.png"
+            data-codextext-ru="Темы кодекса:
+— оставленное считается ничейным;
+— пленник есть валюта;
+— костяной рынок нейтрален;
+— стая берёт десятину;
+— отказ может объявить тебя мясом.
+
+Право Гиены не строит порядок заново. Оно приходит за тем, что уцелело после чужого падения."
+            data-codextext-en="Codex themes:
+— what is left behind is ownerless;
+— captive is currency;
+— the bone-market is neutral;
+— the pack claims a tenth;
+— refusal may mark one as meat.
+
+Hyena law does not rebuild order. It comes for whatever survives another power’s fall."
+            data-carddesc-ru="Кости, смех стаи, рынки и выгода, переживающая любой крах."
+            data-carddesc-en="Bones, pack-laughter, markets, and profit that survives every collapse."
+            data-image="https://i.postimg.cc/7Z4QR30r/kakakulaa-underground-ossuary-market-in-badlands-bone-arches-a9ab1b60-e805-4e81-bd37-578cb06b62f4-1.png">
+            <div class="card-media"><img src="https://i.postimg.cc/7Z4QR30r/kakakulaa-underground-ossuary-market-in-badlands-bone-arches-a9ab1b60-e805-4e81-bd37-578cb06b62f4-1.png" alt=""></div>
+            <div class="card-body">
+              <h3>Risus Hyaenae</h3>
+              <p class="card-desc">Кости, смех стаи, рынки и выгода, переживающая любой крах.</p>
+              <div class="tags"><span class="tag">Hyena</span><span class="tag">Market</span><span class="tag">Ruins</span></div>
+            </div>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section id="focus">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="focus_title">Открытая запись</h2>
+          <p data-i18n="focus_sub">Выбранная локация разворачивается как полноценная запись Кодекса: территория, Печать, бог, приближённый и корпус закона.</p>
+        </div>
+      </div>
+
+      <div class="focus-shell">
+        <div class="focus-top">
+          <div class="panel focus-lore">
+            <h3 data-i18n="focus_locseal">Локация и Печать</h3>
+            <p><strong id="detailTitle">Tractus Corvi</strong></p>
+            <p id="detailDesc"></p>
+
+            <div class="seal-badge">
+              <img id="sealImg" class="clickable-img" src="https://i.postimg.cc/G3BNThdx/Fantasy-Six-cult-influence-circular-seal-icon-and-2026-02-10-16-29-59.png" alt="Seal">
+              <div>
+                <div class="t1" data-i18n="badge_seal">Печать</div>
+                <div class="t2" id="detailSeal"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel focus-entity">
+            <h3 data-i18n="focus_hierarchy">Божественная иерархия</h3>
+            <div class="entity-stack">
+              <div class="entity-card">
+                <div class="entity-img">
+                  <img id="godImg" class="clickable-img" src="" alt="God">
+                </div>
+                <div class="entity-content">
+                  <div class="entity-label" data-i18n="label_god">Бог</div>
+                  <h4 id="godName"></h4>
+                  <p id="godDesc"></p>
+                </div>
+              </div>
+
+              <div class="entity-card">
+                <div class="entity-img">
+                  <img id="npcImg" class="clickable-img" src="" alt="NPC">
+                </div>
+                <div class="entity-content">
+                  <div class="entity-label" data-i18n="label_npc">Приближённый</div>
+                  <h4 id="npcName"></h4>
+                  <p id="npcDesc"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel codex-panel">
+          <h3 id="codexNameHeading"></h3>
+          <div class="codex-grid">
+            <div class="codex-cover">
+              <img id="codexImg" class="clickable-img" src="" alt="Codex">
+            </div>
+            <div class="codex-text" id="codexText"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="places">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="places_title">Ключевые места мира</h2>
+          <p data-i18n="places_sub">Точки, где ритуал, география и политика Whisperlands срастаются особенно плотно.</p>
+        </div>
+      </div>
+
+      <div class="places-grid">
+        <article class="place">
+          <div class="media"><img class="clickable-img" src="https://i.postimg.cc/NF8wQ1wk/kakakulaa-huge-ocean-old-fantasy-cinematic-wide-shot-semi-rea-57ae4aa7-3ed6-4dcb-af58-1311faf8374f-0.png" alt=""></div>
+          <div class="body"><h3>Mare Susurrorum</h3><p data-i18n="place_sea">Внутреннее море торговли, паломничества, войны и переходов между узлами Печатей.</p></div>
+        </article>
+        <article class="place">
+          <div class="media"><img class="clickable-img" src="https://i.postimg.cc/fRbfXwSh/kakakulaa-The-port-city-is-noisy-with-many-nooks-and-crannies-55a0ab9f-1503-452c-8233-5a8e29f3a9f8-2.png" alt=""></div>
+          <div class="body"><h3>Portus Susurrorum</h3><p data-i18n="place_port">Главный порт внутреннего моря, где все культы действуют рядом, но редко открыто.</p></div>
+        </article>
+        <article class="place">
+          <div class="media"><img class="clickable-img" src="https://i.postimg.cc/K8YDLZkd/kakakulaa-The-port-not-big-is-noisy-with-many-nooks-and-crann-bff4ad76-d9be-4189-8c74-ae9e3970301d-2.png" alt=""></div>
+          <div class="body"><h3>Civitas Mutabilis</h3><p data-i18n="place_civitas">Город сменяющихся покровителей, выживающий за счёт баланса между врагами.</p></div>
+        </article>
+        <article class="place">
+          <div class="media"><img class="clickable-img" src="https://i.postimg.cc/3NjH3gHD/kakakulaa-basalt-plateau-with-a-fortress-library-jail-tall-bl-a7a0b9c6-82b3-4a48-ad92-b159eddeb55c-2.png" alt=""></div>
+          <div class="body"><h3>Oppidum Sigillatum</h3><p data-i18n="place_oppidum">Тюремный город Ворона, где бумага держит не хуже цепей.</p></div>
+        </article>
+        <article class="place">
+          <div class="media"><img class="clickable-img" src="https://i.postimg.cc/NF8wQ1w6/kakakulaa-magical-dangerous-poisonous-forest-sw-amps-old-fanta-0b92a3f9-5134-43a0-b982-dd41ec88888c-1.png" alt=""></div>
+          <div class="body"><h3>Palus Nebularis</h3><p data-i18n="place_palus">Болота ядовитых испарений и магического давления, где глубина сама становится приговором.</p></div>
+        </article>
+        <article class="place">
+          <div class="media"><img class="clickable-img" src="https://i.postimg.cc/8PM0wKF9/kakakulaa-A-huge-bottomless-abyss-of-dark-occult-ar-169-p-5d78afaa-a1a3-4d2e-bce9-b0df5213bdb7-0.png" alt=""></div>
+          <div class="body"><h3>Abyssus Magna</h3><p data-i18n="place_abyss">Великая Бездна, используемая и для обряда, и для окончательного избавления от нежелательных.</p></div>
+        </article>
+        <article class="place">
+          <div class="media"><img class="clickable-img" src="https://i.postimg.cc/NF8wQ1w2/kakakulaa-a-huge-mountain-pass-with-roads-and-snow-old-fantas-2e0635cc-0ff7-467e-944e-51f3d2818db8-0.png" alt=""></div>
+          <div class="body"><h3>Spina Noctis</h3><p data-i18n="place_spina">Северная горная гряда контрабандистов, беглецов и тех, кто предпочёл свободу безопасности Печатей.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="laws">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="laws_title">Законы вселенной</h2>
+          <p data-i18n="laws_sub">Фундаментальные правила, на которых держится мир Whisperlands.</p>
+        </div>
+      </div>
+
+      <div class="laws-grid">
+        <article class="law"><h3 data-i18n="law1_h">Нет современных государств</h3><p data-i18n="law1_p">Мир удерживают не королевства и не нации, а Шесть Печатей, каждая из которых контролирует инфраструктуру и ритуальный порядок.</p></article>
+        <article class="law"><h3 data-i18n="law2_h">Закон — это признание</h3><p data-i18n="law2_p">Законно то, что признано Печатью: через реестр, клятву, договор, лоцманский проход, антидот или рынок.</p></article>
+        <article class="law"><h3 data-i18n="law3_h">Боги буквальны</h3><p data-i18n="law3_p">Шесть — реальные хтонические сущности, а не мифологические символы или отдалённые идеи.</p></article>
+        <article class="law"><h3 data-i18n="law4_h">Магия ритуальна</h3><p data-i18n="law4_p">Магия существует как контролируемый ритуал: печати, клятвы, дым, яд, зеркала, огни, жертвенные и юридические формы.</p></article>
+        <article class="law"><h3 data-i18n="law5_h">Контроль силён в узлах</h3><p data-i18n="law5_p">Порты, архивы, суды, мосты, рынки, колодцы и маяки — вот настоящие органы власти мира.</p></article>
+        <article class="law"><h3 data-i18n="law6_h">Жители не равны инициатам</h3><p data-i18n="law6_p">Большинство людей под Печатью — не культисты, а просто те, кто живёт внутри чужого порядка и платит за возможность продолжать жить.</p></article>
+        <article class="law"><h3 data-i18n="law7_h">Открытая война редка</h3><p data-i18n="law7_p">Конфликты чаще идут через подкуп, договор, закрытие прохода, соблазн, яд, архивное давление и точечное насилие.</p></article>
+        <article class="law"><h3 data-i18n="law8_h">Информация — валюта</h3><p data-i18n="law8_p">Имена, показания, маршруты, секреты, долги и право говорить от имени Печати могут стоить больше золота.</p></article>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-box">
+        <div class="credit">
+          <strong>Whisperlands</strong> — visual codex page assembled for world presentation.
+          <br>
+          <span class="small">
+            <strong data-i18n="footer_credit">Лор и вселенная принадлежат <a href="https://janitorai.com/profiles/0d0dc7ff-06c1-4a85-8267-3d749d42ac5e_profile-of-kanon-mama" target="_blank" rel="noopener noreferrer">KanonMama</a>.</strong>
+          </span>
+        </div>
+        <div class="small" data-i18n="footer_tagline">
+          Codex of the Six Seals · dark fantasy encyclopaedia
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightboxClose">×</button>
+      <img id="lightboxImg" src="" alt="Expanded image">
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      ru: {
+        nav_world:"Мир",
+        nav_seals:"Печати",
+        nav_regions:"Регионы",
+        nav_focus:"Открытая запись",
+        nav_places:"Места",
+        nav_laws:"Законы",
+        world_title:"Whisperlands",
+        world_desc:"Старый тёмно‑фэнтезийный материк вокруг Mare Susurrorum, Моря Шёпотов. Здесь нет современных государств: мир удерживают Шесть Печатей — культовые силы, владеющие архивами, дорогами, колодцами, судами, рынками, ритуалами, спасением и страхом.",
+        meta_location:"Локация",
+        meta_type:"Тип",
+        meta_power:"Власть",
+        world_meta_loc:"Whisperlands",
+        world_meta_type:"Материк под Шестью Печатями",
+        world_meta_power:"Шесть культовых институций",
+        map_caption:"Карта материка Whisperlands. Можно тянуть мышкой и приближать кнопками.",
+        seals_title:"Шесть Печатей",
+        seals_sub:"Печать — это не просто символ. Это активное право присвоения: ею отмечают людей, договоры, проходы, дома, суда, города и память о них.",
+        seals_p1:"<strong>Структура влияния:</strong> Бог → Дисциплы → Культисты → Запечатанные поселения → Незапечатанные карманы.",
+        seals_p2:"<strong>Узлы власти:</strong> архивы, мосты, порты, колодцы, караванные пути, рынки, суды, маяки.",
+        seals_p3:"<strong>Закон в Whisperlands</strong> — не универсальная справедливость, а признание под конкретной Печатью.",
+        seals_p4:"<strong>Жить под Печатью</strong> не значит быть культистом. Большинство жителей — обычные люди, платящие за выживание послушанием.",
+        seals_p5:"<strong>Шесть Печатей:</strong> Raven, Elephant, Scorpion, Serpent, Angler, Hyena. Каждая держит часть мира и пытается расширить её не только силой, но и логистикой, ритуалом, долгом и страхом.",
+        regions_title:"Регионы Печатей",
+        regions_sub:"Нажми на карточку региона, чтобы открыть связанную запись ниже.",
+        focus_title:"Открытая запись",
+        focus_sub:"Выбранная локация разворачивается как полноценная запись Кодекса: территория, Печать, бог, приближённый и корпус закона.",
+        focus_locseal:"Локация и Печать",
+        badge_seal:"Печать",
+        focus_hierarchy:"Божественная иерархия",
+        label_god:"Бог",
+        label_npc:"Приближённый",
+        places_title:"Ключевые места мира",
+        places_sub:"Точки, где ритуал, география и политика Whisperlands срастаются особенно плотно.",
+        place_sea:"Внутреннее море торговли, паломничества, войны и переходов между узлами Печатей.",
+        place_port:"Главный порт внутреннего моря, где все культы действуют рядом, но редко открыто.",
+        place_civitas:"Город сменяющихся покровителей, выживающий за счёт баланса между врагами.",
+        place_oppidum:"Тюремный город Ворона, где бумага держит не хуже цепей.",
+        place_palus:"Болота ядовитых испарений и магического давления, где глубина сама становится приговором.",
+        place_abyss:"Великая Бездна, используемая и для обряда, и для окончательного избавления от нежелательных.",
+        place_spina:"Северная горная гряда контрабандистов, беглецов и тех, кто предпочёл свободу безопасности Печатей.",
+        laws_title:"Законы вселенной",
+        laws_sub:"Фундаментальные правила, на которых держится мир Whisperlands.",
+        law1_h:"Нет современных государств",
+        law1_p:"Мир удерживают не королевства и не нации, а Шесть Печатей, каждая из которых контролирует инфраструктуру и ритуальный порядок.",
+        law2_h:"Закон — это признание",
+        law2_p:"Законно то, что признано Печатью: через реестр, клятву, договор, лоцманский проход, антидот или рынок.",
+        law3_h:"Боги буквальны",
+        law3_p:"Шесть — реальные хтонические сущности, а не мифологические символы или отдалённые идеи.",
+        law4_h:"Магия ритуальна",
+        law4_p:"Магия существует как контролируемый ритуал: печати, клятвы, дым, яд, зеркала, огни, жертвенные и юридические формы.",
+        law5_h:"Контроль силён в узлах",
+        law5_p:"Порты, архивы, суды, мосты, рынки, колодцы и маяки — вот настоящие органы власти мира.",
+        law6_h:"Жители не равны инициатам",
+        law6_p:"Большинство людей под Печатью — не культисты, а просто те, кто живёт внутри чужого порядка и платит за возможность продолжать жить.",
+        law7_h:"Открытая война редка",
+        law7_p:"Конфликты чаще идут через подкуп, договор, закрытие прохода, соблазн, яд, архивное давление и точечное насилие.",
+        law8_h:"Информация — валюта",
+        law8_p:"Имена, показания, маршруты, секреты, долги и право говорить от имени Печати могут стоить больше золота.",
+        footer_credit:'Лор и вселенная принадлежат <a href="https://janitorai.com/profiles/0d0dc7ff-06c1-4a85-8267-3d749d42ac5e_profile-of-kanon-mama" target="_blank" rel="noopener noreferrer">KanonMama</a>.',
+        footer_tagline:"Codex of the Six Seals · dark fantasy encyclopaedia"
+      },
+      en: {
+        nav_world:"World",
+        nav_seals:"Seals",
+        nav_regions:"Regions",
+        nav_focus:"Open Record",
+        nav_places:"Places",
+        nav_laws:"Laws",
+        world_title:"Whisperlands",
+        world_desc:"An old dark-fantasy continent surrounding Mare Susurrorum, the Sea of Whispers. There are no modern nation-states here: the world is held by the Six Seals — cultic powers ruling archives, roads, wells, tribunals, markets, ritual, rescue, and fear.",
+        meta_location:"Location",
+        meta_type:"Type",
+        meta_power:"Power",
+        world_meta_loc:"Whisperlands",
+        world_meta_type:"A continent under the Six Seals",
+        world_meta_power:"Six cult institutions",
+        map_caption:"Map of the Whisperlands continent. Drag with the mouse and zoom using the controls.",
+        seals_title:"The Six Seals",
+        seals_sub:"A Seal is not merely a symbol. It is an active claim of ownership, used to mark persons, contracts, routes, buildings, cities, and even memory itself.",
+        seals_p1:"<strong>Hierarchy of influence:</strong> God → Disciples → Cultists → Sealed Settlements → Unsealed Pockets.",
+        seals_p2:"<strong>Nodes of power:</strong> archives, bridges, ports, wells, caravan routes, markets, tribunals, lighthouses.",
+        seals_p3:"<strong>Law in the Whisperlands</strong> is not universal justice but recognition under a particular Seal.",
+        seals_p4:"<strong>Living under a Seal</strong> does not make one a cultist. Most residents are ordinary people paying for survival through obedience.",
+        seals_p5:"<strong>The Six Seals:</strong> Raven, Elephant, Scorpion, Serpent, Angler, Hyena. Each holds part of the world and expands through logistics, ritual, debt, fear, and force.",
+        regions_title:"Seal Regions",
+        regions_sub:"Click a region card to open its linked record below.",
+        focus_title:"Open Record",
+        focus_sub:"The chosen location unfolds as a Codex entry: territory, Seal, god, favored servant, and body of law.",
+        focus_locseal:"Location and Seal",
+        badge_seal:"Seal",
+        focus_hierarchy:"Divine Hierarchy",
+        label_god:"God",
+        label_npc:"Favored servant",
+        places_title:"Key Places of the World",
+        places_sub:"Points where ritual, geography, and politics in the Whisperlands knot themselves most tightly.",
+        place_sea:"The inland sea of trade, pilgrimage, war, and passage between the nodes of the Seals.",
+        place_port:"The main inner-sea port where all cults act side by side, but rarely openly.",
+        place_civitas:"A city of shifting patrons, surviving by balancing enemies against each other.",
+        place_oppidum:"The Raven’s prison-town, where paper binds as tightly as chains.",
+        place_palus:"Swamps of poisonous vapor and magical pressure, where depth itself becomes a sentence.",
+        place_abyss:"The Great Abyss, used both for ritual and for the final disposal of the unwanted.",
+        place_spina:"The northern mountain spine of smugglers, fugitives, and those who chose freedom over Seal-protection.",
+        laws_title:"Laws of the Setting",
+        laws_sub:"The foundational rules by which the Whisperlands remain themselves.",
+        law1_h:"No modern nation-states",
+        law1_p:"The world is held not by kingdoms or nations, but by the Six Seals, each controlling infrastructure and ritual order.",
+        law2_h:"Law is recognition",
+        law2_p:"What is lawful is what a Seal recognizes: through registry, oath, contract, pilotage, antidote, or market authority.",
+        law3_h:"The gods are literal",
+        law3_p:"The Six are real chthonic entities, not merely symbolic gods or distant myths.",
+        law4_h:"Magic is ritual",
+        law4_p:"Magic exists as controlled rite: seals, vows, smoke, venom, mirrors, lights, sacrificial and legal forms.",
+        law5_h:"Control is strongest at nodes",
+        law5_p:"Ports, archives, tribunals, bridges, markets, wells, and lighthouses are the true organs of power.",
+        law6_h:"Residents are not initiates",
+        law6_p:"Most people under a Seal are not cultists, only those living inside a foreign order and paying to remain alive.",
+        law7_h:"Open war is rare",
+        law7_p:"Conflict more often comes through bribery, monopolies, seduction, poison, sealed pressure, route denial, and precise violence.",
+        law8_h:"Information is currency",
+        law8_p:"Names, testimony, routes, secrets, debts, and the right to speak under a Seal may be worth more than gold.",
+        footer_credit:'Lore & setting belong to <a href="https://janitorai.com/profiles/0d0dc7ff-06c1-4a85-8267-3d749d42ac5e_profile-of-kanon-mama" target="_blank" rel="noopener noreferrer">KanonMama</a>.',
+        footer_tagline:"Codex of the Six Seals · dark fantasy encyclopaedia"
+      }
+    };
+
+    let currentLang = 'ru';
+    let activeBtn = null;
+
+    function capitalize(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    function applyI18n(lang){
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+      });
+
+      document.getElementById('langRu').classList.toggle('active', lang === 'ru');
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+
+      document.querySelectorAll('.regionBtn').forEach(btn => {
+        const suffix = capitalize(lang);
+        btn.querySelector('h3').textContent = btn.dataset['title' + suffix];
+        btn.querySelector('.card-desc').textContent = btn.dataset['carddesc' + suffix];
+      });
+
+      if(activeBtn) setRegion(activeBtn, false);
+    }
+
+    const buttons = document.querySelectorAll('.regionBtn');
+
+    const detailTitle = document.getElementById('detailTitle');
+    const detailDesc = document.getElementById('detailDesc');
+    const detailSeal = document.getElementById('detailSeal');
+    const sealImg = document.getElementById('sealImg');
+
+    const godImg = document.getElementById('godImg');
+    const godName = document.getElementById('godName');
+    const godDesc = document.getElementById('godDesc');
+
+    const npcImg = document.getElementById('npcImg');
+    const npcName = document.getElementById('npcName');
+    const npcDesc = document.getElementById('npcDesc');
+
+    const codexNameHeading = document.getElementById('codexNameHeading');
+    const codexImg = document.getElementById('codexImg');
+    const codexText = document.getElementById('codexText');
+
+    function setRegion(btn, scroll=true){
+      const d = btn.dataset;
+      const suffix = capitalize(currentLang);
+
+      detailTitle.textContent = d['title' + suffix];
+      detailDesc.textContent = d['desc' + suffix];
+      detailSeal.textContent = d['seal' + suffix];
+      sealImg.src = d.sealimg;
+
+      godImg.src = d.godimg;
+      godName.textContent = d.god;
+      godDesc.textContent = d['goddesc' + suffix];
+
+      npcImg.src = d.npcimg;
+      npcName.textContent = d.npc;
+      npcDesc.textContent = d['npcdesc' + suffix];
+
+      codexNameHeading.textContent = d.codexname;
+      codexImg.src = d.codeximg;
+      codexText.textContent = d['codextext' + suffix];
+
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      btn.closest('.card').classList.add('active');
+      activeBtn = btn;
+
+      if(scroll){
+        document.getElementById('focus').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => setRegion(btn, true));
+    });
+
+    document.getElementById('langRu').addEventListener('click', () => applyI18n('ru'));
+    document.getElementById('langEn').addEventListener('click', () => applyI18n('en'));
+
+    // particles
+    const particles = document.getElementById('particles');
+    for(let i=0;i<36;i++){
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random()*100 + 'vw';
+      p.style.animationDuration = (12 + Math.random()*18) + 's';
+      p.style.animationDelay = (Math.random()*-20) + 's';
+      p.style.opacity = 0.15 + Math.random()*0.35;
+      p.style.transform = `scale(${0.6 + Math.random()*1.2})`;
+      particles.appendChild(p);
+    }
+
+    // map zoom / pan
+    const frame = document.getElementById('mapFrame');
+    const map = document.getElementById('mapImage');
+    const zoomIn = document.getElementById('zoomIn');
+    const zoomOut = document.getElementById('zoomOut');
+    const zoomReset = document.getElementById('zoomReset');
+
+    let scale = 1;
+    let minScale = 1;
+    let maxScale = 2.8;
+    let x = 0;
+    let y = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    function fitMap() {
+      const fw = frame.clientWidth;
+      const fh = frame.clientHeight;
+      const img = new Image();
+      img.src = map.src;
+      img.onload = () => {
+        const iw = img.width;
+        const ih = img.height;
+        const fit = Math.min(fw / iw, fh / ih);
+        minScale = fit;
+        scale = fit;
+        const width = iw * scale;
+        const height = ih * scale;
+        x = (fw - width) / 2;
+        y = (fh - height) / 2;
+        applyTransform();
+      };
+    }
+
+    function clampPosition() {
+      const fw = frame.clientWidth;
+      const fh = frame.clientHeight;
+      const naturalW = map.naturalWidth * scale;
+      const naturalH = map.naturalHeight * scale;
+
+      if (naturalW <= fw) x = (fw - naturalW) / 2;
+      else x = Math.max(fw - naturalW, Math.min(0, x));
+
+      if (naturalH <= fh) y = (fh - naturalH) / 2;
+      else y = Math.max(fh - naturalH, Math.min(0, y));
+    }
+
+    function applyTransform() {
+      clampPosition();
+      map.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+
+    zoomIn.addEventListener('click', () => {
+      scale = Math.min(maxScale, scale + 0.15);
+      applyTransform();
+    });
+
+    zoomOut.addEventListener('click', () => {
+      scale = Math.max(minScale, scale - 0.15);
+      applyTransform();
+    });
+
+    zoomReset.addEventListener('click', fitMap);
+
+    frame.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      startX = e.clientX - x;
+      startY = e.clientY - y;
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      x = e.clientX - startX;
+      y = e.clientY - startY;
+      applyTransform();
+    });
+
+    frame.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      scale = Math.max(minScale, Math.min(maxScale, scale + delta));
+      applyTransform();
+    }, { passive:false });
+
+    // lightbox
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    document.addEventListener('click', (e) => {
+      const img = e.target.closest('.clickable-img');
+      if(img){
+        lightboxImg.src = img.src;
+        lightbox.classList.add('open');
+      }
+    });
+
+    lightboxClose.addEventListener('click', () => {
+      lightbox.classList.remove('open');
+      lightboxImg.src = '';
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if(e.target === lightbox){
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape'){
+        lightbox.classList.remove('open');
+        lightboxImg.src = '';
+      }
+    });
+
+    window.addEventListener('load', () => {
+      applyI18n('ru');
+      setRegion(document.querySelector('.regionBtn[data-key="raven"]'), false);
+      fitMap();
+    });
+
+    window.addEventListener('resize', fitMap);
+  </script>
+</body>
+</html>
